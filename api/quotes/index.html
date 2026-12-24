@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Documentation for the Fluxxy Quotes API — daily Latin quotes with English and Indonesian translations.">
+  <title>Fluxxy Quotes API · Documentation</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark">F</span>
+        <span>Fluxxy Quotes API</span>
+      </a>
+      <button id="theme-toggle" class="theme-toggle" aria-label="Toggle color theme" title="Toggle theme">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container main">
+
+    <section class="hero">
+      <p class="eyebrow">Documentation</p>
+      <h1>Daily Latin quotes, delivered globally.</h1>
+      <p class="lead">A single JSON endpoint returning one curated Latin quote per day — with English and Indonesian translations, the attributed author, the era, and the historical context. Deterministic by UTC date: every client, everywhere, gets the same quote on the same calendar day.</p>
+    </section>
+
+    <section class="endpoint">
+      <div class="endpoint-bar">
+        <span class="method">GET</span>
+        <code class="path">/api/quotes/today</code>
+        <button class="copy-btn" data-copy="https://quotes-api-wheat.vercel.app/api/quotes/today">Copy URL</button>
+      </div>
+      <p class="endpoint-desc">Returns the quote for the current UTC calendar day. Cached on the CDN for 1 hour.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Quick start</h2>
+        <button class="copy-btn" data-copy-target="curl-example">Copy</button>
+      </div>
+      <pre class="code-block" id="curl-example">curl https://quotes-api-wheat.vercel.app/api/quotes/today</pre>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Try it live</h2>
+        <button id="fetch-btn" class="btn">Fetch today's quote</button>
+      </div>
+      <pre class="code-block" id="live-output">Press “Fetch today's quote” to call the API and inspect the live response.</pre>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Example response</h2>
+        <button class="copy-btn" data-copy-target="sample-response">Copy JSON</button>
+      </div>
+      <pre class="code-block" id="sample-response">{
+  "date": "2026-12-25",
+  "id": 63,
+  "quotes": "Gutta cavat lapidem",
+  "translate": {
+    "en": "A drop of water hollows out the stone",
+    "id": "Tetesan air melubangi batu"
+  },
+  "author": "Ovid",
+  "era": "Roman Empire (8 M)",
+  "sejarah": "Berasal dari Epistulae ex Ponto, Book IV, Epistle 10. Kalimat lengkapnya dilanjutkan dengan consumitur anulus usu. Ovid menggambarkan kekuatan ketekunan yang mampu mengatasi sesuatu yang tampak mustahil.",
+  "powered_by": "Fluxxy - Dev"
+}</pre>
+    </section>
+
+    <section class="panel">
+      <h2>Response fields</h2>
+      <div class="table-wrap">
+        <table class="fields">
+          <thead>
+            <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>date</code></td><td>string</td><td>Calendar date in <code>YYYY-MM-DD</code> format (UTC).</td></tr>
+            <tr><td><code>id</code></td><td>number</td><td>Internal quote identifier. Stable across releases.</td></tr>
+            <tr><td><code>quotes</code></td><td>string</td><td>The Latin original.</td></tr>
+            <tr><td><code>translate.en</code></td><td>string</td><td>English translation.</td></tr>
+            <tr><td><code>translate.id</code></td><td>string</td><td>Indonesian translation.</td></tr>
+            <tr><td><code>author</code></td><td>string</td><td>Attributed author or tradition.</td></tr>
+            <tr><td><code>era</code></td><td>string</td><td>Approximate period and year.</td></tr>
+            <tr><td><code>sejarah</code></td><td>string</td><td>Historical context. May be omitted for fragments without a clear source.</td></tr>
+            <tr><td><code>powered_by</code></td><td>string</td><td>Attribution — always <code>"Fluxxy - Dev"</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Behavior</h2>
+      <ul class="notes">
+        <li><strong>Deterministic.</strong> The quote is derived from the UTC calendar date via <code>dayIndex % quotes.length</code>, so every request on a given day returns the same record. No randomness, no per-user state.</li>
+        <li><strong>Rotation.</strong> The collection holds 65 quotes. The cycle restarts after the last one — the endpoint never returns an empty response.</li>
+        <li><strong>Caching.</strong> Responses are cached on the CDN for 1 hour (<code>s-maxage=3600</code>) with <code>stale-while-revalidate</code>, so repeated requests are cheap.</li>
+        <li><strong>Methods.</strong> Only <code>GET</code> is accepted. Any other method returns <code>405 Method Not Allowed</code>.</li>
+        <li><strong>Errors.</strong> If the collection is empty, the endpoint returns <code>503</code> with an error payload instead of failing hard.</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Fluxxy Quotes API — a small side project.</p>
+      <p class="powered">Powered by <strong>Fluxxy - Dev</strong></p>
+    </div>
+  </footer>
+
+  <script src="/script.js"></script>
+</body>
+</html>
