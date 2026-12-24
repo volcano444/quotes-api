@@ -1,9 +1,5 @@
 {
   "name": "fluxxy-quotes-api",
   "version": "1.0.0",
-  "description": "Daily Latin quotes API with Indonesian & English translation",
-  "type": "module",
-  "private": true,
-  "author": "Fluxxy",
-  "license": "MIT"
+  "private": true
 }
